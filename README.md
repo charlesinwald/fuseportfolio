@@ -27,7 +27,7 @@ The app supports different fund strategies - tech-focused, healthcare, growth, v
 You'll need Docker installed. That's it.
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/charlesinwald/fuseportfolio
 cd portfoliomanager
 ./start.sh
 ```
