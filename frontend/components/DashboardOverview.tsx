@@ -1,7 +1,13 @@
-'use client'
+"use client";
 
-import { DashboardData } from '@/types';
-import { TrendingUp, TrendingDown, DollarSign, Target } from 'lucide-react';
+import type { DashboardData } from "@/types";
+import {
+  TrendingUp,
+  TrendingDown,
+  DollarSign,
+  Briefcase,
+  Award,
+} from "lucide-react";
 
 interface DashboardOverviewProps {
   data: DashboardData;
@@ -9,9 +15,9 @@ interface DashboardOverviewProps {
 
 export default function DashboardOverview({ data }: DashboardOverviewProps) {
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
     }).format(amount);
@@ -26,61 +32,82 @@ export default function DashboardOverview({ data }: DashboardOverviewProps) {
     return formatCurrency(amount);
   };
 
+  const metrics = [
+    {
+      title: "Total AUM",
+      value: formatLargeCurrency(data.total_aum),
+      icon: DollarSign,
+      color: "bg-primary/10 text-primary",
+      trend: "+12.5%",
+      trendUp: true,
+    },
+    {
+      title: "Total Funds",
+      value: data.total_funds.toString(),
+      icon: Briefcase,
+      color: "bg-accent/10 text-accent",
+      trend: "+2",
+      trendUp: true,
+    },
+    {
+      title: "Best Performer",
+      value: data.best_performer,
+      icon: Award,
+      color: "bg-chart-2/10 text-chart-2",
+      trend: "+8.3%",
+      trendUp: true,
+    },
+    {
+      title: "Underperformer",
+      value: data.worst_performer,
+      icon: TrendingDown,
+      color: "bg-destructive/10 text-destructive",
+      trend: "-2.1%",
+      trendUp: false,
+    },
+  ];
+
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-      <div className="card">
-        <div className="flex items-center">
-          <div className="p-2 bg-blue-100 rounded-lg">
-            <DollarSign className="h-6 w-6 text-blue-600" />
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+      {metrics.map((metric, index) => {
+        const Icon = metric.icon;
+        return (
+          <div
+            key={index}
+            className="card group hover:scale-[1.02] transition-transform duration-200"
+          >
+            <div className="flex items-start justify-between mb-4">
+              <div
+                className={`p-3 rounded-xl ${metric.color} group-hover:scale-110 transition-transform duration-200`}
+              >
+                <Icon className="h-6 w-6" />
+              </div>
+              <div className="flex items-center space-x-1 text-sm">
+                {metric.trendUp ? (
+                  <TrendingUp className="h-4 w-4 text-chart-2" />
+                ) : (
+                  <TrendingDown className="h-4 w-4 text-destructive" />
+                )}
+                <span
+                  className={
+                    metric.trendUp ? "text-chart-2" : "text-destructive"
+                  }
+                >
+                  {metric.trend}
+                </span>
+              </div>
+            </div>
+            <div>
+              <p className="text-sm font-medium text-muted-foreground mb-1">
+                {metric.title}
+              </p>
+              <p className="text-2xl font-bold text-foreground font-[family-name:var(--font-work-sans)] truncate">
+                {metric.value}
+              </p>
+            </div>
           </div>
-          <div className="ml-4">
-            <p className="text-sm font-medium text-gray-500">Total AUM</p>
-            <p className="text-2xl font-bold text-gray-900">
-              {formatLargeCurrency(data.total_aum)}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div className="card">
-        <div className="flex items-center">
-          <div className="p-2 bg-purple-100 rounded-lg">
-            <Target className="h-6 w-6 text-purple-600" />
-          </div>
-          <div className="ml-4">
-            <p className="text-sm font-medium text-gray-500">Total Funds</p>
-            <p className="text-2xl font-bold text-gray-900">{data.total_funds}</p>
-          </div>
-        </div>
-      </div>
-
-      <div className="card">
-        <div className="flex items-center">
-          <div className="p-2 bg-green-100 rounded-lg">
-            <TrendingUp className="h-6 w-6 text-green-600" />
-          </div>
-          <div className="ml-4">
-            <p className="text-sm font-medium text-gray-500">Best Performer</p>
-            <p className="text-lg font-bold text-gray-900 truncate">
-              {data.best_performer}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div className="card">
-        <div className="flex items-center">
-          <div className="p-2 bg-red-100 rounded-lg">
-            <TrendingDown className="h-6 w-6 text-red-600" />
-          </div>
-          <div className="ml-4">
-            <p className="text-sm font-medium text-gray-500">Underperformer</p>
-            <p className="text-lg font-bold text-gray-900 truncate">
-              {data.worst_performer}
-            </p>
-          </div>
-        </div>
-      </div>
+        );
+      })}
     </div>
   );
 }

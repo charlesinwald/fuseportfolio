@@ -1,122 +1,135 @@
-'use client'
+"use client"
 
-import { FundSummary } from '@/types';
-import { ChevronRight, TrendingUp, TrendingDown } from 'lucide-react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import type { FundSummary } from "@/types"
+import { ChevronRight, TrendingUp, TrendingDown, Eye } from "lucide-react"
+import { useRouter } from "next/navigation"
 
 interface FundsTableProps {
-  funds: FundSummary[];
+  funds: FundSummary[]
 }
 
 export default function FundsTable({ funds }: FundsTableProps) {
-  const router = useRouter();
+  const router = useRouter()
+
   const formatCurrency = (amount: number) => {
     if (amount >= 1e9) {
-      return `$${(amount / 1e9).toFixed(1)}B`;
+      return `$${(amount / 1e9).toFixed(1)}B`
     } else if (amount >= 1e6) {
-      return `$${(amount / 1e6).toFixed(1)}M`;
+      return `$${(amount / 1e6).toFixed(1)}M`
     }
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
       minimumFractionDigits: 0,
       maximumFractionDigits: 0,
-    }).format(amount);
-  };
+    }).format(amount)
+  }
 
   const formatPercentage = (value: number) => {
-    const isPositive = value >= 0;
+    const isPositive = value >= 0
     return (
-      <span className={`flex items-center ${isPositive ? 'text-green-600' : 'text-red-600'}`}>
-        {isPositive ? <TrendingUp className="h-4 w-4 mr-1" /> : <TrendingDown className="h-4 w-4 mr-1" />}
-        {Math.abs(value).toFixed(2)}%
-      </span>
-    );
-  };
+      <div className={`flex items-center space-x-1 ${isPositive ? "text-chart-2" : "text-destructive"}`}>
+        {isPositive ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
+        <span className="font-medium">{Math.abs(value).toFixed(2)}%</span>
+      </div>
+    )
+  }
 
   const getFundTypeColor = (type: string) => {
     const colors: Record<string, string> = {
-      'technology': 'bg-blue-100 text-blue-800',
-      'healthcare': 'bg-green-100 text-green-800',
-      'growth': 'bg-purple-100 text-purple-800',
-      'value': 'bg-orange-100 text-orange-800',
-      'balanced': 'bg-gray-100 text-gray-800',
-      'income': 'bg-yellow-100 text-yellow-800',
-    };
-    return colors[type] || 'bg-gray-100 text-gray-800';
-  };
+      technology: "bg-primary/10 text-primary border-primary/20",
+      healthcare: "bg-chart-2/10 text-chart-2 border-chart-2/20",
+      growth: "bg-accent/10 text-accent border-accent/20",
+      value: "bg-chart-4/10 text-chart-4 border-chart-4/20",
+      balanced: "bg-muted text-muted-foreground border-border",
+      income: "bg-chart-5/10 text-chart-5 border-chart-5/20",
+    }
+    return colors[type] || "bg-muted text-muted-foreground border-border"
+  }
 
   return (
     <div className="card">
       <div className="flex justify-between items-center mb-6">
-        <h2 className="text-xl font-semibold text-gray-900">Fund Performance</h2>
+        <div>
+          <h2 className="text-2xl font-bold text-foreground font-[family-name:var(--font-work-sans)]">
+            Fund Performance
+          </h2>
+          <p className="text-muted-foreground mt-1">Track and analyze your investment funds</p>
+        </div>
+        <div className="flex items-center space-x-2 text-sm text-muted-foreground">
+          <Eye className="h-4 w-4" />
+          <span>{funds.length} funds</span>
+        </div>
       </div>
-      
+
       <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
-            <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+        <table className="min-w-full">
+          <thead>
+            <tr className="border-b border-border/50">
+              <th className="px-6 py-4 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 Fund Name
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-4 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 Type
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-4 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 Assets
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-4 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 NAV
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-4 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 Daily Return
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-4 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 YTD Return
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-4 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 Holdings
               </th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                
-              </th>
+              <th className="px-6 py-4 text-left text-xs font-semibold text-muted-foreground uppercase tracking-wider"></th>
             </tr>
           </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
+          <tbody className="divide-y divide-border/30">
             {funds.map((fund) => (
-              <tr 
-                key={fund.fund_id} 
-                className="hover:bg-gray-50 cursor-pointer transition-colors"
+              <tr
+                key={fund.fund_id}
+                className="hover:bg-muted/30 cursor-pointer transition-all duration-200 group"
                 onClick={() => router.push(`/funds/${fund.fund_id}`)}
               >
                 <td className="px-6 py-4 whitespace-nowrap">
-                  <div className="text-sm font-medium text-gray-900">
+                  <div className="font-semibold text-foreground group-hover:text-primary transition-colors">
                     {fund.name}
                   </div>
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap">
-                  <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getFundTypeColor(fund.fund_type)}`}>
+                  <span
+                    className={`inline-flex px-3 py-1 text-xs font-medium rounded-full border ${getFundTypeColor(fund.fund_type)}`}
+                  >
                     {fund.fund_type}
                   </span>
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-foreground">
                   {formatCurrency(fund.total_assets)}
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                <td className="px-6 py-4 whitespace-nowrap text-sm font-mono text-foreground">
                   ${fund.current_nav.toFixed(2)}
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm">
-                  {formatPercentage(fund.daily_return)}
+                <td className="px-6 py-4 whitespace-nowrap text-sm">{formatPercentage(fund.daily_return)}</td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm">{formatPercentage(fund.ytd_return)}</td>
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-muted-foreground">
+                  <div className="flex items-center space-x-2">
+                    <span>{fund.holdings_count}</span>
+                    <div className="w-8 h-1.5 bg-muted rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-primary rounded-full transition-all duration-300"
+                        style={{ width: `${Math.min((fund.holdings_count / 50) * 100, 100)}%` }}
+                      />
+                    </div>
+                  </div>
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm">
-                  {formatPercentage(fund.ytd_return)}
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                  {fund.holdings_count}
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
-                  <ChevronRight className="h-5 w-5" />
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-muted-foreground">
+                  <ChevronRight className="h-5 w-5 group-hover:text-primary group-hover:translate-x-1 transition-all duration-200" />
                 </td>
               </tr>
             ))}
@@ -124,5 +137,5 @@ export default function FundsTable({ funds }: FundsTableProps) {
         </table>
       </div>
     </div>
-  );
+  )
 }
