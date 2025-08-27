@@ -39,7 +39,7 @@ export default function RootLayout({
                     </svg>
                   </div>
                   <h1 className="text-2xl font-bold text-foreground font-[family-name:var(--font-work-sans)]">
-                    Portfolio Manager
+                    FusePortfolio
                   </h1>
                 </div>
                 <div className="flex items-center space-x-4">
