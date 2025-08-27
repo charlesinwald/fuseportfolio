@@ -76,16 +76,23 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
+    outline-color: oklch(0.548 0.166 162.48 / 0.5);
   }
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-background text-foreground;
+    font-family: system-ui, -apple-system, sans-serif;
   }
 }
 
 /* Custom card styling */
 .card {
-  @apply bg-card text-card-foreground rounded-xl border border-border/50 p-6 shadow-sm backdrop-blur-sm transition-all duration-200 hover:shadow-md hover:border-border;
+  @apply bg-card text-card-foreground rounded-xl border border-border p-6 shadow-sm backdrop-blur-sm transition-all duration-200 hover:shadow-md;
+  border-color: oklch(0.922 0.002 258.338 / 0.5);
+}
+
+.card:hover {
+  border-color: var(--border);
 }
 
 /* Modern gradient backgrounds */
