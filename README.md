@@ -93,31 +93,55 @@ I used TypeScript on the frontend and Pydantic on the backend so there's type sa
 
 ## About the data
 
-Since this is a demo, I'm using mock data that tries to be realistic:
+This app now uses **real stock data** from Yahoo Finance:
 
-- 20 major NYSE stocks (AAPL, GOOGL, JPM, etc.) across different sectors
-- Fund performance uses normal distribution (~8% annual return, 15% volatility) 
-- 6 fund types with appropriate stock allocations (tech funds hold tech stocks, etc.)
-- 1 year of daily performance history for charts
+- **Real-time stock prices** for major NYSE stocks (AAPL, GOOGL, JPM, etc.)
+- **Live market data** updates every 15 minutes (configurable)
+- **Intelligent fallback** to realistic mock data if APIs are unavailable
+- **Sector-appropriate allocations** - tech funds hold tech stocks, healthcare funds hold healthcare stocks
 
-The data generator creates reasonable fund scenarios - expense ratios between 0.5-1.5%, realistic holdings weights, and peer funds with similar but slightly different performance.
+**Stock data sources:**
+- Primary: Yahoo Finance (yfinance library) - free, no API key needed
+- Fallback: Realistic mock data with ±15% price variation when APIs fail
+- Background refresh every 15 minutes to keep data current
+
+**Fund modeling:**
+- Real stock prices with market-based performance calculations
+- 6 fund strategies with appropriate sector allocations
+- Expense ratios between 0.5-1.5% (industry standard)
+- Performance history generated from real market volatility patterns
+
+## Optional: Enhanced data sources
+
+The app works great with the free Yahoo Finance data, but you can enhance it further:
+
+**Alpha Vantage integration** (optional):
+1. Get a free API key from [Alpha Vantage](https://www.alphavantage.co/support/#api-key)
+2. Add `ALPHA_VANTAGE_API_KEY=your_key` to your `.env` file
+3. The app will automatically use more detailed financial metrics
+
+**Configuration options**:
+```bash
+# .env file
+STOCK_DATA_REFRESH_MINUTES=15    # How often to refresh stock data
+ENABLE_REAL_TIME_DATA=true       # Enable/disable live data updates
+ALPHA_VANTAGE_API_KEY=optional   # Enhanced data source
+```
 
 ## What could be improved
 
-For production use, you'd want to:
+For enterprise use, you might add:
 
-**Data**: Replace mock data with real market feeds (Alpha Vantage, Yahoo Finance, Bloomberg API)
+**Infrastructure**: PostgreSQL for persistence, Redis Cluster for caching, load balancing
 
-**Storage**: Add PostgreSQL or similar for persistent data storage
+**Auth & Security**: User authentication, role-based access, audit logging  
 
-**Auth**: User authentication and role-based access
-
-**Features**: 
+**Advanced Features**: 
 - Portfolio optimization algorithms
-- Risk analytics (VaR, beta, correlation matrices)
-- Compliance reporting
-- Real-time WebSocket updates
-- Mobile-responsive design
+- Advanced risk analytics (VaR, beta, correlation matrices)
+- Regulatory compliance reporting  
+- Real-time WebSocket price feeds
+- Mobile apps
 
 ## Contributing
 
