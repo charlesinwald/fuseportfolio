@@ -1,244 +1,133 @@
 # Portfolio Manager Dashboard
 
-A comprehensive web application for portfolio managers to monitor and analyze multiple investment funds. Built with FastAPI (Python) backend and Next.js (React) frontend, containerized with Docker for easy deployment.
+A web application for portfolio managers to track and analyze investment funds. Built to help manage multiple funds with performance tracking, detailed holdings views, and peer comparisons.
 
-## Features
+## What it does
 
-### 📊 Dashboard Overview
-- **Portfolio Summary**: Total Assets Under Management (AUM), fund count, best/worst performers
-- **Fund Performance Table**: Comprehensive view of all funds with key metrics
-- **Real-time Data**: Live performance tracking with daily returns and YTD performance
+This app gives you a dashboard to monitor your funds, similar to what you'd see on Bloomberg Terminal but simpler. You can:
 
-### 📈 Performance Visualization
-- **Interactive Charts**: Fund performance over time with Chart.js
-- **Multiple Timeframes**: 30, 90, and 365-day performance views
-- **Dual Axis Charts**: NAV and cumulative return tracking
+- See all your funds at a glance with key performance metrics
+- Drill down into individual funds to view their stock holdings
+- Track performance over time with interactive charts
+- Compare your funds against similar competitors
+- View sector allocation and position sizing
 
-### 💰 Holdings Analysis
-- **Detailed Holdings**: Individual stock positions with current prices and weights
-- **Sector Allocation**: Visual pie chart showing diversification
-- **Position Analytics**: Market value, weight percentages, and position sizes
+The app supports different fund strategies - tech-focused, healthcare, growth, value, balanced, and income funds. Each fund shows real-time NAV, daily returns, and year-to-date performance.
 
-### 🔍 Peer Comparison
-- **Competitive Analysis**: Compare fund performance against peer funds
-- **Benchmarking**: YTD returns, expense ratios, and Sharpe ratios
-- **Performance Ranking**: See how your funds rank against competitors
+## Tech Stack
 
-### 🎯 Fund Types Supported
-- **Technology Funds**: Focus on tech sector stocks
-- **Healthcare Funds**: Healthcare and pharmaceutical investments  
-- **Growth Funds**: High-growth potential investments
-- **Value Funds**: Undervalued stock opportunities
-- **Balanced Funds**: Diversified across multiple sectors
-- **Income Funds**: Dividend-focused investments
+**Backend**: FastAPI + Python for the REST API, Redis for caching, NumPy/Pandas for financial calculations
 
-## Technology Stack
+**Frontend**: Next.js with TypeScript, Tailwind for styling, Chart.js for the performance charts
 
-### Backend
-- **FastAPI**: Modern, fast web framework for building APIs
-- **Python 3.11**: Latest Python with type hints and async support
-- **Pydantic**: Data validation and settings management
-- **Redis**: Caching layer for improved performance
-- **NumPy & Pandas**: Data processing and financial calculations
+**Deployment**: Docker containers orchestrated with Docker Compose
 
-### Frontend  
-- **Next.js 14**: React framework with App Router
-- **TypeScript**: Type-safe JavaScript development
-- **Tailwind CSS**: Utility-first CSS framework
-- **Chart.js**: Interactive data visualization
-- **Axios**: HTTP client for API communication
-- **Lucide React**: Modern icon library
+## Getting Started
 
-### Infrastructure
-- **Docker**: Containerization for consistent deployment
-- **Docker Compose**: Multi-container orchestration
-- **Redis**: In-memory data structure store
+You'll need Docker installed. That's it.
 
-## Quick Start
+```bash
+git clone <your-repo-url>
+cd portfoliomanager
+./start.sh
+```
 
-### Prerequisites
-- Docker and Docker Compose installed
-- Git for cloning the repository
+Then go to http://localhost:3000 to see the dashboard. The API docs are at http://localhost:8001/docs if you want to poke around.
 
-### Installation & Setup
+To stop everything: `./stop.sh`
 
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd portfoliomanager
-   ```
+### Running without Docker
 
-2. **Start the application**
-   ```bash
-   docker-compose up --build -d
-   ```
+If you prefer to run locally:
 
-3. **Access the application**
-   - **Frontend**: http://localhost:3000
-   - **API Documentation**: http://localhost:8001/docs
-   - **API Health Check**: http://localhost:8001/api/v1/health
+**Backend**:
+```bash
+cd backend
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8001
+```
 
-### Development Setup
+**Frontend**:
+```bash
+cd frontend  
+npm install
+npm run dev
+```
 
-For local development without Docker:
+## API Endpoints
 
-1. **Backend Setup**
-   ```bash
-   cd backend
-   python -m venv venv
-   source venv/bin/activate  # On Windows: venv\Scripts\activate
-   pip install -r requirements.txt
-   uvicorn app.main:app --reload --port 8001
-   ```
+The REST API has these main endpoints:
 
-2. **Frontend Setup**
-   ```bash
-   cd frontend
-   npm install
-   npm run dev
-   ```
+- `/api/v1/dashboard` - Overview data for the main page
+- `/api/v1/funds` - List of all funds
+- `/api/v1/funds/{fund_id}` - Individual fund details
+- `/api/v1/funds/{fund_id}/holdings` - What stocks the fund owns
+- `/api/v1/funds/{fund_id}/performance` - Historical performance data  
+- `/api/v1/funds/{fund_id}/peers` - Competitor comparison
 
-## API Documentation
-
-### Core Endpoints
-
-- `GET /api/v1/dashboard` - Dashboard overview with summary statistics
-- `GET /api/v1/funds` - List all funds with summary information
-- `GET /api/v1/funds/{fund_id}` - Detailed fund information
-- `GET /api/v1/funds/{fund_id}/holdings` - Fund holdings and positions
-- `GET /api/v1/funds/{fund_id}/performance` - Historical performance data
-- `GET /api/v1/funds/{fund_id}/peers` - Peer comparison data
-
-### Sample Response
+Example fund data:
 ```json
 {
-  "fund_id": "fund_1",
+  "fund_id": "fund_1", 
   "name": "TechGrowth Alpha Fund",
   "fund_type": "technology",
   "total_assets": 1254426747.49,
-  "current_nav": 99.94,
-  "daily_return": -0.86,
   "ytd_return": 12.96,
   "holdings_count": 8
 }
 ```
 
-## Architecture
+## How it works
 
-### System Architecture
-```
-┌─────────────────┐    ┌──────────────────┐    ┌─────────────────┐
-│   Frontend      │    │    Backend       │    │     Redis       │
-│   (Next.js)     │◄──►│   (FastAPI)      │◄──►│   (Cache)       │
-│   Port: 3000    │    │   Port: 8001     │    │   Port: 6379    │
-└─────────────────┘    └──────────────────┘    └─────────────────┘
-```
+Pretty standard web app architecture:
+- Next.js frontend talks to FastAPI backend
+- Redis for caching fund data (so it loads faster)
+- Everything runs in Docker containers
 
-### Data Model
-- **Fund**: Core fund entity with metadata and performance history
-- **Holdings**: Individual stock positions within each fund  
-- **Performance**: Time-series data for NAV and returns
-- **PeerComparison**: Competitive analysis data structure
+The data model is straightforward:
+- **Funds** have metadata, performance history, and holdings
+- **Holdings** are individual stock positions with weights
+- **Performance** is time-series NAV and return data
 
-### Key Design Decisions
+I used TypeScript on the frontend and Pydantic on the backend so there's type safety throughout.
 
-1. **Mock Data Generation**: Uses realistic NYSE stock data with mathematical models for price movements and fund performance
-2. **Microservices Architecture**: Separate backend API and frontend for scalability
-3. **Containerization**: Docker containers ensure consistent deployment across environments
-4. **Type Safety**: TypeScript and Pydantic for compile-time error detection
-5. **Performance Optimization**: Redis caching and efficient data structures
+## About the data
 
-## Data Sources & Assumptions
+Since this is a demo, I'm using mock data that tries to be realistic:
 
-### Mock Data Generation
-This application uses sophisticated mock data generation to simulate realistic portfolio management scenarios:
+- 20 major NYSE stocks (AAPL, GOOGL, JPM, etc.) across different sectors
+- Fund performance uses normal distribution (~8% annual return, 15% volatility) 
+- 6 fund types with appropriate stock allocations (tech funds hold tech stocks, etc.)
+- 1 year of daily performance history for charts
 
-- **NYSE Stock Universe**: 20 major NYSE stocks across multiple sectors
-- **Performance Modeling**: Gaussian distribution for daily returns (~8% annual return, 15% volatility)
-- **Fund Types**: Six different investment strategies with sector-specific allocations
-- **Historical Data**: 365 days of performance history for trend analysis
+The data generator creates reasonable fund scenarios - expense ratios between 0.5-1.5%, realistic holdings weights, and peer funds with similar but slightly different performance.
 
-### Business Logic Assumptions
-- Portfolio managers focus exclusively on NYSE-listed stocks
-- Fund performance follows realistic market patterns with volatility
-- Holdings are rebalanced with weights summing to 100%
-- Expense ratios range from 0.5% to 1.5% (industry standard)
-- Peer funds have performance variance of ±5-8% for comparison
+## What could be improved
 
-## Deployment
+For production use, you'd want to:
 
-### Production Deployment
-1. Update environment variables in `.env`
-2. Use production Docker images
-3. Configure reverse proxy (nginx) for HTTPS
-4. Set up monitoring and logging
-5. Implement database persistence for production data
+**Data**: Replace mock data with real market feeds (Alpha Vantage, Yahoo Finance, Bloomberg API)
 
-### Environment Variables
-```bash
-ENVIRONMENT=production
-API_URL=http://backend:8000
-NEXT_PUBLIC_API_URL=https://your-domain.com/api
-```
+**Storage**: Add PostgreSQL or similar for persistent data storage
 
-## Future Enhancements
+**Auth**: User authentication and role-based access
 
-### Technical Improvements
-- [ ] Real market data integration (Alpha Vantage, Yahoo Finance API)
-- [ ] PostgreSQL database for data persistence
-- [ ] Authentication and user management
-- [ ] Real-time WebSocket updates
-- [ ] Advanced analytics and risk metrics
-- [ ] Mobile-responsive design improvements
-
-### Business Features
-- [ ] Portfolio optimization algorithms
-- [ ] Risk management dashboard
-- [ ] Regulatory compliance reporting
-- [ ] Multi-currency support
-- [ ] Automated rebalancing suggestions
-- [ ] Integration with trading platforms
+**Features**: 
+- Portfolio optimization algorithms
+- Risk analytics (VaR, beta, correlation matrices)
+- Compliance reporting
+- Real-time WebSocket updates
+- Mobile-responsive design
 
 ## Contributing
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+Standard GitHub workflow:
+1. Fork it
+2. Create your feature branch (`git checkout -b my-new-feature`)
+3. Commit your changes (`git commit -am 'Add some feature'`)
+4. Push to the branch (`git push origin my-new-feature`)
+5. Create a Pull Request
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## AI Tools Used
-
-This application was built using Claude (Anthropic) for:
-- Architecture design and planning
-- Full-stack code generation (FastAPI + Next.js)
-- Docker containerization setup
-- Data modeling and API design
-- Frontend components and styling
-- Documentation creation
-
-### Prompts Used
-The main prompt used was:
-```
-Write a dockerized FastAPI and Nextjs project for the following requirements: 
-Objective: Build out a simple portfolio monitoring dashboard for a Portfolio Manager overseeing multiple funds. The dashboard should provide visibility into fund performance over time, allow users to expand each fund to view detailed holdings, and compare fund performance against peers.
-
-Tech Stack: Python (Flask, FastAPI, etc.), React
-Deployment: Containerization is a bonus.
-```
-
-## Support
-
-For issues, questions, or contributions, please:
-1. Check existing GitHub issues
-2. Create a new issue with detailed description
-3. Include system information and error logs
-4. Tag appropriately (bug, feature request, question)
-
----
-
-**Built with ❤️ using FastAPI, Next.js, and Docker**
+MIT License - do whatever you want with this code.
