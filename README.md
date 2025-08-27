@@ -154,45 +154,33 @@ Standard GitHub workflow:
 
 ## Development Notes
 
-Here are some example prompts and approaches I used while building this:
+Here are some prompts and approaches I used while building this:
 
-**Initial Architecture Planning:**
 ```
 "How should I structure a FastAPI + Next.js portfolio dashboard? 
 What's the best way to organize fund data models and API endpoints?"
 ```
 
-**CSS/Design System Help:**
 ```
 "I'm getting Tailwind CSS compilation errors with custom color variables. 
 The border-border/50 class isn't being recognized - how do I fix this?"
 ```
 
-**UX Improvements:**
 ```
 "Users are complaining that clicking table rows is awkward - they have to hit 
 the tiny chevron icon. How can I make the entire row clickable?"
 ```
 
-**Data Integration:**
 ```
 "I want to replace my mock data with real stock prices. What's the best 
 free API for this, and how do I handle API failures gracefully?"
 ```
 
-**Performance Optimization:**
 ```
 "The Yahoo Finance API is slow when fetching multiple stocks. 
 How can I make concurrent requests and add caching?"
 ```
 
-**Deployment Issues:**
-```
-"Docker containers work locally but fail in production. Port 8000 conflicts 
-and Redis connections are timing out - help me debug this."
-```
-
-The key was asking specific, technical questions rather than "build me an app." Most of the business logic, component structure, and architectural decisions were planned manually. AI helped with specific implementation details, debugging CSS issues, and optimizing API calls.
 
 ## License
 
