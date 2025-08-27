@@ -3,12 +3,14 @@
 import { FundSummary } from '@/types';
 import { ChevronRight, TrendingUp, TrendingDown } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 interface FundsTableProps {
   funds: FundSummary[];
 }
 
 export default function FundsTable({ funds }: FundsTableProps) {
+  const router = useRouter();
   const formatCurrency = (amount: number) => {
     if (amount >= 1e9) {
       return `$${(amount / 1e9).toFixed(1)}B`;
@@ -83,7 +85,11 @@ export default function FundsTable({ funds }: FundsTableProps) {
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
             {funds.map((fund) => (
-              <tr key={fund.fund_id} className="hover:bg-gray-50">
+              <tr 
+                key={fund.fund_id} 
+                className="hover:bg-gray-50 cursor-pointer transition-colors"
+                onClick={() => router.push(`/funds/${fund.fund_id}`)}
+              >
                 <td className="px-6 py-4 whitespace-nowrap">
                   <div className="text-sm font-medium text-gray-900">
                     {fund.name}
@@ -110,12 +116,7 @@ export default function FundsTable({ funds }: FundsTableProps) {
                   {fund.holdings_count}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
-                  <Link 
-                    href={`/funds/${fund.fund_id}`}
-                    className="text-primary-600 hover:text-primary-800"
-                  >
-                    <ChevronRight className="h-5 w-5" />
-                  </Link>
+                  <ChevronRight className="h-5 w-5" />
                 </td>
               </tr>
             ))}
