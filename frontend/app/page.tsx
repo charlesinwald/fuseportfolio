@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import type { DashboardData } from "@/types"
+import type { DashboardData, ApiError } from "@/types"
 import { dashboardApi } from "@/lib/api"
 import DashboardOverview from "@/components/DashboardOverview"
 import FundsTable from "@/components/FundsTable"
@@ -9,7 +9,7 @@ import FundsTable from "@/components/FundsTable"
 export default function Home() {
   const [dashboardData, setDashboardData] = useState<DashboardData | null>(null)
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<ApiError | null>(null)
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -19,7 +19,11 @@ export default function Home() {
         setDashboardData(data)
         setError(null)
       } catch (err) {
-        setError("Failed to load dashboard data")
+        const apiError: ApiError = {
+          message: "Failed to load dashboard data",
+          code: "DASHBOARD_FETCH_ERROR"
+        }
+        setError(apiError)
         console.error("Dashboard error:", err)
       } finally {
         setLoading(false)
@@ -54,7 +58,7 @@ export default function Home() {
           </svg>
         </div>
         <h3 className="text-lg font-semibold text-foreground mb-2">Connection Error</h3>
-        <p className="text-muted-foreground mb-4">{error || "Unable to load dashboard data"}</p>
+        <p className="text-muted-foreground mb-4">{error?.message || "Unable to load dashboard data"}</p>
         <p className="text-sm text-muted-foreground bg-muted/50 px-3 py-2 rounded-lg">
           Make sure the backend API is running on port 8000
         </p>

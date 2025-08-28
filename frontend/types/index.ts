@@ -59,3 +59,19 @@ export interface DashboardData {
   worst_performer: string;
   fund_summaries: FundSummary[];
 }
+
+export interface ChartTooltipContext {
+  dataset: {
+    label?: string;
+  };
+  parsed: {
+    y: number;
+  } | number;
+  label?: string;
+}
+
+export interface ApiError {
+  message: string;
+  code?: string;
+  status?: number;
+}

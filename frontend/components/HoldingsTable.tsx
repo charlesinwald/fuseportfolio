@@ -1,6 +1,6 @@
 "use client"
 
-import type { Holding } from "@/types"
+import type { Holding, ChartTooltipContext } from "@/types"
 import { Pie } from "react-chartjs-2"
 import { BarChart3, PieChart } from "lucide-react"
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js"
@@ -63,7 +63,7 @@ export default function HoldingsTable({ holdings, totalAssets }: HoldingsTablePr
           padding: 15,
           font: {
             size: 12,
-            weight: "500" as const,
+            weight: 500 as const,
           },
         },
       },
@@ -76,9 +76,9 @@ export default function HoldingsTable({ holdings, totalAssets }: HoldingsTablePr
         cornerRadius: 8,
         padding: 12,
         callbacks: {
-          label: (context: any) => {
+          label: (context: ChartTooltipContext) => {
             const label = context.label || ""
-            const value = context.parsed
+            const value = typeof context.parsed === 'number' ? context.parsed : context.parsed.y
             return `${label}: ${value.toFixed(1)}%`
           },
         },

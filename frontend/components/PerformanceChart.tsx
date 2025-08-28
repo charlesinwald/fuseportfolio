@@ -13,7 +13,7 @@ import {
   Filler,
 } from "chart.js"
 import { Line } from "react-chartjs-2"
-import type { PerformanceMetric } from "@/types"
+import type { PerformanceMetric, ChartTooltipContext } from "@/types"
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, Filler)
 
@@ -37,7 +37,7 @@ export default function PerformanceChart({ performance, title = "Performance", h
           padding: 20,
           font: {
             size: 12,
-            weight: "500" as const,
+            weight: 500 as const,
           },
         },
       },
@@ -55,9 +55,9 @@ export default function PerformanceChart({ performance, title = "Performance", h
         cornerRadius: 8,
         padding: 12,
         callbacks: {
-          label: (context: any) => {
+          label: (context: ChartTooltipContext) => {
             const label = context.dataset.label || ""
-            const value = context.parsed.y
+            const value = typeof context.parsed === 'number' ? context.parsed : context.parsed.y
             if (label.includes("NAV")) {
               return `${label}: $${value.toFixed(2)}`
             } else {
@@ -80,7 +80,7 @@ export default function PerformanceChart({ performance, title = "Performance", h
           text: "Date",
           font: {
             size: 12,
-            weight: "500" as const,
+            weight: 500 as const,
           },
         },
         type: "category" as const,
@@ -100,7 +100,7 @@ export default function PerformanceChart({ performance, title = "Performance", h
           text: "NAV ($)",
           font: {
             size: 12,
-            weight: "500" as const,
+            weight: 500 as const,
           },
         },
         position: "left" as const,
@@ -122,7 +122,7 @@ export default function PerformanceChart({ performance, title = "Performance", h
           text: "Cumulative Return (%)",
           font: {
             size: 12,
-            weight: "500" as const,
+            weight: 500 as const,
           },
         },
         grid: {

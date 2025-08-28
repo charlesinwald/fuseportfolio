@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { Fund, PeerComparison as PeerComparisonType } from '@/types';
+import { Fund, PeerComparison as PeerComparisonType, ApiError } from '@/types';
 import { dashboardApi } from '@/lib/api';
 import PerformanceChart from '@/components/PerformanceChart';
 import HoldingsTable from '@/components/HoldingsTable';
@@ -18,7 +18,7 @@ export default function FundDetail() {
   const [fund, setFund] = useState<Fund | null>(null);
   const [peers, setPeers] = useState<PeerComparisonType[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ApiError | null>(null);
 
   useEffect(() => {
     if (!fundId) return;
@@ -34,7 +34,11 @@ export default function FundDetail() {
         setPeers(peersData);
         setError(null);
       } catch (err) {
-        setError('Failed to load fund data');
+        const apiError: ApiError = {
+          message: 'Failed to load fund data',
+          code: 'FUND_FETCH_ERROR'
+        };
+        setError(apiError);
         console.error('Fund detail error:', err);
       } finally {
         setLoading(false);
@@ -85,7 +89,7 @@ export default function FundDetail() {
             Fund Not Found
           </h3>
           <p className="text-gray-600 mb-4">
-            {error || 'The requested fund could not be found'}
+            {error?.message || 'The requested fund could not be found'}
           </p>
           <Link href="/" className="btn-primary">
             Back to Dashboard

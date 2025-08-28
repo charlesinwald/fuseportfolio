@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import type { FundSummary } from "@/types"
 import { ChevronRight, TrendingUp, TrendingDown, Eye } from "lucide-react"

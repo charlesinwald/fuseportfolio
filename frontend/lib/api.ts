@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { DashboardData, FundSummary, Fund, PeerComparison } from '@/types';
+import { DashboardData, FundSummary, Fund, PeerComparison, Holding, PerformanceMetric } from '@/types';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 
@@ -24,14 +24,14 @@ export const dashboardApi = {
     return response.data;
   },
   
-  getFundPerformance: async (fundId: string, days?: number) => {
+  getFundPerformance: async (fundId: string, days?: number): Promise<PerformanceMetric[]> => {
     const response = await api.get(`/funds/${fundId}/performance`, {
       params: days ? { days } : {}
     });
     return response.data;
   },
   
-  getFundHoldings: async (fundId: string) => {
+  getFundHoldings: async (fundId: string): Promise<Holding[]> => {
     const response = await api.get(`/funds/${fundId}/holdings`);
     return response.data;
   },
